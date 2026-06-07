@@ -24,7 +24,6 @@ def main():
         fieldnames = list(rows[0].keys()) if rows else ['name', 'phone', 'gender', 'url']
 
     changed = 0
-    unknowns = []
     for row in rows:
         old = row.get('gender', 'unknown')
         # only override if old was unknown — keep existing male/female from نظام وظیفه/جنسیت
@@ -33,11 +32,6 @@ def main():
             if new != old:
                 row['gender'] = new
                 changed += 1
-                if new == 'unknown':
-                    unknowns.append(row.get('name', ''))
-        else:
-            if old == 'unknown':
-                unknowns.append(row.get('name', ''))
 
     # final scan for still-unknowns
     final_unknowns = [r.get('name', '') for r in rows if r.get('gender') == 'unknown']

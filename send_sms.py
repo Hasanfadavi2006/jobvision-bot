@@ -116,11 +116,19 @@ def main():
         print("\nDone (dry run).")
         return
 
-    mode_desc = "FAST (auto-send via Ctrl+Enter)" if fast else "MANUAL (you click Send)"
+    # --fast only truly auto-sends when config.AUTO_SEND is True. With the
+    # safety default (AUTO_SEND=False) it just opens each message and waits for
+    # you to click Send — matching the behaviour documented in README.
+    auto_send = fast and config.AUTO_SEND
+    if fast and not config.AUTO_SEND:
+        print("\n[SAFETY] --fast requested but config.AUTO_SEND is False -> "
+              "messages will be opened, but you click Send yourself.")
+    mode_desc = ("FAST (auto-send via Ctrl+Enter)" if auto_send
+                 else "MANUAL (you click Send)")
     print(f"\nMode: {mode_desc}")
     print("How it works:")
     print("  1. Script opens Phone Link with recipient + message pre-filled")
-    if fast:
+    if auto_send:
         print("  2. After 3 sec, script presses Ctrl+Enter to send")
     else:
         print("  2. You click the Send button in Phone Link")
@@ -146,7 +154,7 @@ def main():
         print(body)
         print(f"{'='*60}")
 
-        if not fast:
+        if not auto_send:
             ans = input("\n[y] open  [s] skip  [q] quit  >>> ").strip().lower()
             if ans == 'q':
                 print("Stopped by user.")
@@ -165,7 +173,7 @@ def main():
             failed += 1
             continue
 
-        if fast:
+        if auto_send:
             print("  ... waiting 3 sec, then pressing Ctrl+Enter")
             time.sleep(3)
             try:
