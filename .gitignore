@@ -1,0 +1,5 @@
+credentials.py
+browser_profile/
+data/
+__pycache__/
+*.pyc
